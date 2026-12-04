@@ -135,8 +135,11 @@ sha first and the subject second.
 - `status: upstreamed` and `folded-up-to: "<sha> <subject>"` are added by
   the feature session when it folds the stage's fixes in. `folded-up-to` is
   the handoff's `review-tip`: the last review-branch commit whose fixes are
-  in the feature commits. Review-branch commits at or below it are a done
-  deal; the next stage starts above it.
+  in the feature commits.
+- The commit that adds `status: upstreamed` closes the stage. It cannot name
+  itself, so the block takes it from git as the commit that last touched the
+  stage's `TODO.md`. Review-branch commits at or below it are a done deal;
+  the next stage starts above it.
 
 A review covers the whole feature diff, from the merge base with the base
 branch to the feature tip, whatever the stage.
@@ -253,6 +256,6 @@ The reply from the session that took the handoff says the stage is
 `upstreamed` and gives the new feature tip. Do the
 [restack check](#every-turn-starts-with-a-restack-check), then print the
 [review state](#review-state): it confirms the stage is upstreamed, marks the
-history through `folded-up-to` as settled, and shows no fix commits left on
+history through the commit that marked it upstreamed as settled, and shows no fix commits left on
 the review branch. Tell the user. The next review starts a new stage when the
 user asks for one.

@@ -59,8 +59,10 @@ folded-up-to: "9c1d4aa docs(review): tick stage 1 findings"
 …
 ```
 
-The next stage's `review-started-at` is the review branch's HEAD when it
-begins, here the commit that marks this stage upstreamed.
+The commit that adds `status: upstreamed` closes the stage. The file cannot
+name that commit, so the review state script takes it from git: the commit
+that last touched this `TODO.md`. The next stage's `review-started-at` is the
+review branch's HEAD when it begins, which is that commit.
 
 ## Frontmatter fields
 
@@ -68,7 +70,7 @@ begins, here the commit that marks this stage upstreamed.
 | --- | --- | --- |
 | `status` | reviewer (`open`), feature session (`upstreamed`) | `upstreamed` means the stage's fixes live in the feature commits |
 | `review-started-at` | reviewer | review-branch HEAD when the stage began; commits at or below it were settled by earlier stages |
-| `folded-up-to` | feature session | the last review-branch commit whose fixes are in the feature commits; commits at or below it are settled |
+| `folded-up-to` | feature session | the last review-branch commit whose fixes are in the feature commits |
 
 - A ref is a double-quoted `"<sha> <subject>"`. Quotes keep the `: ` inside
   conventional-commit subjects valid YAML.

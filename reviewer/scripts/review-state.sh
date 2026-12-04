@@ -17,7 +17,10 @@
 #   folded-up-to:      "<sha> <subject>" of the review-branch commit whose
 #                      fixes the feature session folded in (the handoff's
 #                      review-tip). Written by the feature session together
-#                      with `status: upstreamed`.
+#                      with `status: upstreamed`. It says which fixes are
+#                      folded; the settled boundary of an upstreamed stage is
+#                      the commit that last touched its TODO.md, which git
+#                      finds, because a commit cannot name itself.
 #
 # A review-branch ref is recorded as sha plus subject: a restack rewrites the
 # sha and keeps the subject, so the script resolves the sha first and the
@@ -113,10 +116,12 @@ else
   status="$(fm "$todo" status)"; status="${status:-open}"
   if [ "$status" = upstreamed ]; then
     stage=$((last + 1)); action=new
-    v="$(fm "$todo" folded-up-to)"
-    marker="$(resolve_rb "$v")"
-    marker_what="stage $last's \`folded-up-to\`"
-    [ -n "$marker" ] || warn+=("stage $last is upstreamed but its \`folded-up-to: ${v:-missing}\` matches no review-branch commit, so the settled boundary is unknown. Read stage $last's \`TODO.md\` to see what was fixed.")
+    # The commit that last touched the upstreamed TODO.md closes the stage;
+    # it sits at or above `folded-up-to` and cannot be recorded in the file
+    # it writes, so git supplies it.
+    marker="$(git log -1 --format=%H -- "$todo")"
+    marker_what="the commit that marked stage $last upstreamed"
+    [ -n "$marker" ] || warn+=("stage $last's \`TODO.md\` says upstreamed but no commit carries it, so the settled boundary is unknown. Commit the file or read it to see what was fixed.")
   else
     stage="$last"; action=resume
     v="$(fm "$todo" review-started-at)"

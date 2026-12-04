@@ -107,9 +107,10 @@ stage's own file. Edit `.review/<stage>/TODO.md` there: set
 `status: upstreamed` and add `folded-up-to: "<review-tip sha and subject>"`
 to the frontmatter, copying the handoff's `review-tip` line, with double
 quotes around the value. It names the last review-branch commit whose fixes
-are in the feature commits; the reviewer treats review-branch history through
-it as settled. Commit that file alone on the review branch, from this
-session:
+are in the feature commits. The commit made here is not recorded in the
+file; the reviewer finds it as the last commit touching `TODO.md` and treats
+review-branch history through it as settled. Commit that file alone on the
+review branch, from this session:
 
 ```sh
 git -C <review-worktree> add .review/<stage>/TODO.md
