@@ -104,7 +104,7 @@ the fixes' changes.
 
 Record the result in the review worktree, so the reviewer finds it in the
 stage's own file. Edit `.review/<stage>/TODO.md` there: set
-`status: upstreamed` and add `folded-up-to: "<review-tip sha and subject>"`
+`status: upstreamed` and add `review-branch-folded-up-to: "<review-tip sha and subject>"`
 to the frontmatter, copying the handoff's `review-tip` line, with double
 quotes around the value. It names the last review-branch commit whose fixes
 are in the feature commits. The commit made here is not recorded in the

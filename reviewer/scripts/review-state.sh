@@ -11,10 +11,10 @@
 # frontmatter carries
 #
 #   status:            open | upstreamed
-#   review-started-at: "<sha> <subject>" of the review branch's HEAD when
+#   review-branch-head-at-start: "<sha> <subject>" of the review branch's HEAD when
 #                      the stage began. Everything at or below it was
 #                      settled by earlier stages.
-#   folded-up-to:      "<sha> <subject>" of the review-branch commit whose
+#   review-branch-folded-up-to:      "<sha> <subject>" of the review-branch commit whose
 #                      fixes the feature session folded in (the handoff's
 #                      review-tip). Written by the feature session together
 #                      with `status: upstreamed`. It says which fixes are
@@ -117,16 +117,16 @@ else
   if [ "$status" = upstreamed ]; then
     stage=$((last + 1)); action=new
     # The commit that last touched the upstreamed TODO.md closes the stage;
-    # it sits at or above `folded-up-to` and cannot be recorded in the file
+    # it sits at or above `review-branch-folded-up-to` and cannot be recorded in the file
     # it writes, so git supplies it.
     marker="$(git log -1 --format=%H -- "$todo")"
     marker_what="the commit that marked stage $last upstreamed"
     [ -n "$marker" ] || warn+=("stage $last's \`TODO.md\` says upstreamed but no commit carries it, so the settled boundary is unknown. Commit the file or read it to see what was fixed.")
   else
     stage="$last"; action=resume
-    v="$(fm "$todo" review-started-at)"
+    v="$(fm "$todo" review-branch-head-at-start)"
     marker="$(resolve_rb "$v")"
-    marker_what="stage $stage's \`review-started-at\`"
+    marker_what="stage $stage's \`review-branch-head-at-start\`"
   fi
 fi
 
@@ -186,13 +186,33 @@ if [ ${#warn[@]} -gt 0 ]; then
   for w in "${warn[@]}"; do out "- ⚠ $w"; done
 fi
 
+# --- range -------------------------------------------------------------------
+n="$(git rev-list --count "$base_sha..$tip" 2>/dev/null || echo 0)"
+out
+out "#### Feature commits the review covers"
+out
+if [ "$n" -eq 0 ]; then
+  out "**Nothing to review:** \`$feature\` has no commit beyond \`$base\`. Tell the user."
+else
+  out "**Review the feature branch's commits \`$(short "$base_sha")..$(short "$tip")\`** ($n commit(s), from the merge base with \`$base\` to the tip of \`$feature\`), every stage. This range is the whole review scope; the review-branch refs below only record bookkeeping."
+  out
+  out '```'
+  git log --format='%h %s' --max-count=40 "$base_sha..$tip"
+  [ "$n" -gt 40 ] && out "… $((n - 40)) more"
+  out
+  git diff --shortstat "$base_sha" "$tip"
+  out '```'
+  out
+  out "Review \`git diff $(short "$base_sha") $(short "$tip")\`. Take the base and range from here, not from \`review-diff-range.sh\`."
+fi
+
 # --- review-branch history ---------------------------------------------------
 out
-out "#### Review-branch history"
+out "#### Review-branch bookkeeping (not a review range)"
 out
 if [ -n "$marker" ]; then
   settled="$(git rev-list --count "$feature..$marker")"
-  out "**Settled:** the $settled review-branch commit(s) above \`$feature\` up to and including \`$(rbref "$marker")\` (${marker_what}) belong to earlier stages and are done. Do not read them to find out what was fixed or ticked; the earlier stages' \`TODO.md\` files say that."
+  out "**Settled:** the $settled review-branch commit(s) above \`$feature\` up to and including \`$(rbref "$marker")\` (${marker_what}) belong to earlier stages and are done. Do not read them to find out what was fixed or ticked; the earlier stages' \`TODO.md\` files say that. This commit is where review-branch history is closed, not where reviewing starts."
   live="$(git log --format='%h %s' "$marker..HEAD")"
 else
   out "No review-branch commit is recorded as settled."
@@ -207,27 +227,6 @@ if [ -n "$live" ]; then
   out '```'
 fi
 
-# --- range -------------------------------------------------------------------
-n="$(git rev-list --count "$base_sha..$tip" 2>/dev/null || echo 0)"
-out
-out "#### Range the review covers"
-out
-out "The whole feature diff: \`$(short "$base_sha")..$(short "$tip")\` ($n commit(s), merge base with \`$base\` to \`$feature\`)."
-if [ "$n" -eq 0 ]; then
-  out
-  out "_The range is empty: the feature branch has no commit beyond \`$base\`. Tell the user there is nothing to review._"
-else
-  out
-  out '```'
-  git log --format='%h %s' --max-count=40 "$base_sha..$tip"
-  [ "$n" -gt 40 ] && out "… $((n - 40)) more"
-  out
-  git diff --shortstat "$base_sha" "$tip"
-  out '```'
-  out
-  out "Review \`git diff $(short "$base_sha") $(short "$tip")\`. Take the base and range from here, not from \`review-diff-range.sh\`."
-fi
-
 # --- values to write ---------------------------------------------------------
 if [ "$action" = new ] || [ "$committed" = no ]; then
   out
@@ -235,10 +234,10 @@ if [ "$action" = new ] || [ "$committed" = no ]; then
   out
   out '```yaml'
   out "status: open"
-  out "review-started-at: \"$(rbref HEAD)\""
+  out "review-branch-head-at-start: \"$(rbref HEAD)\""
   out '```'
   out
-  out "_\`review-started-at\` is the review branch's HEAD now, before the spec commit that adds the stage._"
+  out "_\`review-branch-head-at-start\` is the review branch's HEAD now, before the spec commit that adds the stage. It is a review-branch ref; the review still covers the feature commits above._"
 fi
 
 if [ ${#fixes[@]} -gt 0 ]; then

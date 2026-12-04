@@ -116,7 +116,7 @@ checkbox per finding ID (`B1`, `R1`, …):
 ```markdown
 ---
 status: open
-review-started-at: "<sha> <subject>"
+review-branch-head-at-start: "<sha> <subject>"
 ---
 # TODO — stage <n>
 
@@ -127,22 +127,26 @@ A fuller example is in [references/todo-md.md](references/todo-md.md).
 
 The refs are review-branch commits, each written as sha and subject: a
 restack rewrites the sha and keeps the subject, and the block resolves the
-sha first and the subject second.
+sha first and the subject second. They record review-branch history only and
+are never a review range: the review always covers the feature branch's
+commits from the merge base to the feature tip, and the block prints that
+range first.
 
-- `review-started-at` is the review branch's HEAD when the stage began;
-  copy it from the block's frontmatter snippet. Review-branch commits at or
-  below it were settled by earlier stages.
-- `status: upstreamed` and `folded-up-to: "<sha> <subject>"` are added by
-  the feature session when it folds the stage's fixes in. `folded-up-to` is
-  the handoff's `review-tip`: the last review-branch commit whose fixes are
-  in the feature commits.
+- `review-branch-head-at-start` is the review branch's HEAD when the stage
+  began; copy it from the block's frontmatter snippet. Review-branch commits
+  at or below it were settled by earlier stages.
+- `status: upstreamed` and `review-branch-folded-up-to: "<sha> <subject>"`
+  are added by the feature session when it folds the stage's fixes in.
+  `review-branch-folded-up-to` is the handoff's `review-tip`: the last
+  review-branch commit whose fixes are in the feature commits.
 - The commit that adds `status: upstreamed` closes the stage. It cannot name
   itself, so the block takes it from git as the commit that last touched the
   stage's `TODO.md`. Review-branch commits at or below it are a done deal;
-  the next stage starts above it.
+  the next stage's review-branch bookkeeping starts above it.
 
 A review covers the whole feature diff, from the merge base with the base
-branch to the feature tip, whatever the stage.
+branch to the feature tip, whatever the stage. When announcing a review to
+the user, name that feature range.
 
 ## The review
 

@@ -21,7 +21,7 @@ ticks boxes in later spec commits as fix commits land.
 ```markdown
 ---
 status: open
-review-started-at: "3e76f2f docs(review): close stage 0"
+review-branch-head-at-start: "3e76f2f docs(review): close stage 0"
 ---
 # TODO — stage 1
 
@@ -45,14 +45,14 @@ Findings from the branch review of `alandreev/tntp-11386-slowlog` against
 ## Example of an upstreamed stage
 
 The same file after a feature session folded the stage's fixes in. That
-session changes `status` and adds `folded-up-to`, copied from the handoff's
+session changes `status` and adds `review-branch-folded-up-to`, copied from the handoff's
 `review-tip` line, and commits the file alone on the review branch.
 
 ```markdown
 ---
 status: upstreamed
-review-started-at: "3e76f2f docs(review): close stage 0"
-folded-up-to: "9c1d4aa docs(review): tick stage 1 findings"
+review-branch-head-at-start: "3e76f2f docs(review): close stage 0"
+review-branch-folded-up-to: "9c1d4aa docs(review): tick stage 1 findings"
 ---
 # TODO — stage 1
 
@@ -61,7 +61,7 @@ folded-up-to: "9c1d4aa docs(review): tick stage 1 findings"
 
 The commit that adds `status: upstreamed` closes the stage. The file cannot
 name that commit, so the review state script takes it from git: the commit
-that last touched this `TODO.md`. The next stage's `review-started-at` is the
+that last touched this `TODO.md`. The next stage's `review-branch-head-at-start` is the
 review branch's HEAD when it begins, which is that commit.
 
 ## Frontmatter fields
@@ -69,8 +69,8 @@ review branch's HEAD when it begins, which is that commit.
 | field | written by | meaning |
 | --- | --- | --- |
 | `status` | reviewer (`open`), feature session (`upstreamed`) | `upstreamed` means the stage's fixes live in the feature commits |
-| `review-started-at` | reviewer | review-branch HEAD when the stage began; commits at or below it were settled by earlier stages |
-| `folded-up-to` | feature session | the last review-branch commit whose fixes are in the feature commits |
+| `review-branch-head-at-start` | reviewer | review-branch HEAD when the stage began; commits at or below it were settled by earlier stages |
+| `review-branch-folded-up-to` | feature session | the last review-branch commit whose fixes are in the feature commits |
 
 - A ref is a double-quoted `"<sha> <subject>"`. Quotes keep the `: ` inside
   conventional-commit subjects valid YAML.
