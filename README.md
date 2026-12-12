@@ -71,6 +71,10 @@ invocation conditions in its frontmatter description.
 - [`reviewer/references/role-md.md`](reviewer/references/role-md.md) — the
   expected contents of the review worktree's `.claude/rules/role.md`.
 - [`feature/SKILL.md`](feature/SKILL.md) — the feature-side skill.
+- [`install.py`](./install.py) — configuration plus entry point; delegates to
+  the vendored engine.
+- [`vendor/extension-installer/`](./vendor/extension-installer/) — the
+  installer engine, vendored as a git submodule.
 - `SKILL.md.old` — the whole workflow as it was written before the split
   into two skills, kept for reference.
 
@@ -86,16 +90,26 @@ invocation conditions in its frontmatter description.
 
 ## Installing
 
-Each skill is a directory whose name matches the skill's `name:` frontmatter
-field. Copy them into the skill directory of the user (or project):
+Run the installer to symlink both skills into a skills directory:
 
 ```sh
-cp -r feature ~/.claude/skills/impl-review-feature
-cp -r reviewer ~/.claude/skills/impl-review-reviewer
+./install.py --global   # into ~/.claude/skills
+./install.py            # into ./.claude/skills of the current directory,
+                        # assumed to be a Claude-powered project
+./install.py --uninstall --global   # remove the links --global created
 ```
 
-The scripts resolve their own paths through `CLAUDE_SKILL_DIR` at runtime,
-so they travel with the copy.
+The installer is driven by the [`vendor/extension-installer`](./vendor/extension-installer/)
+engine, a git submodule of this repo; the configuration it runs lives at the
+top of [`install.py`](./install.py), and installs [`reviewer/`](./reviewer/)
+as `impl-review-reviewer` and [`feature/`](./feature/) as
+`impl-review-feature` — the names their `allowed-tools` frontmatter
+references the scripts by. On install, an existing correct symlink is left
+alone; anything else already at a destination is backed up, never
+overwritten. On uninstall, only a symlink pointing at this repo is removed;
+anything else is refused. `./install.py --global --check` reports whether
+the installed links match the repo. The scripts resolve their own paths
+through `CLAUDE_SKILL_DIR` at runtime, so they work through the symlinks.
 
 ## Starting a review
 
